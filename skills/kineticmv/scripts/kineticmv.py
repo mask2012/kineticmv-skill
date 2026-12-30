@@ -26,9 +26,9 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 HOME_ENV_PATH = Path.home() / ".kineticmv.env"
 SKILL_ENV_PATH = SKILL_DIR / ".env"
 
-CLI_VERSION = "1.0.1"
+VERSION = "1.0.2"
 DEFAULT_API_URL = "https://kineticmv.app"
-USER_AGENT = f"kineticmv-cli/{CLI_VERSION}"
+USER_AGENT = f"kineticmv-cli/{VERSION}"
 
 AUDIO_EXTS = {".mp3", ".wav", ".m4a", ".flac", ".ogg"}
 LYRICS_EXTS = {".lrc", ".srt", ".txt"}
@@ -136,7 +136,9 @@ def require_api_key(api_key: str) -> str:
     if not api_key:
         raise SystemExit(
             "Error: Missing KINETICMV_API_KEY. Pass --api-key, set env KINETICMV_API_KEY, "
-            f"or add it to {HOME_ENV_PATH} / {SKILL_ENV_PATH}."
+            f"or add it to {HOME_ENV_PATH} / {SKILL_ENV_PATH}. "
+            "Tip: pass --preview to run a free 8s trial preview without a key (2/day), "
+            "or get non-expiring credits from $5 at https://kineticmv.app."
         )
     return api_key
 
@@ -186,6 +188,7 @@ def api_request(
     timeout: int = 60,
     max_attempts: int = 4,
     retry_on_read_errors: Optional[bool] = None,
+    extra_headers: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     url = f"{api_url}{path}"
     headers: Dict[str, str] = {
@@ -194,6 +197,8 @@ def api_request(
     }
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
+    if extra_headers:
+        headers.update(extra_headers)
 
     data: Optional[bytes] = None
     if body is not None:
@@ -203,7 +208,7 @@ def api_request(
     if retry_on_read_errors is None:
         retry_on_read_errors = (
             method.upper() == "GET"
-            or path == "/v1/uploads/presign"
+            or path in ("/v1/uploads/presign", "/v1/trial/presign")
             or path.endswith("/cancel")
         )
 
@@ -434,13 +439,22 @@ def poll_until_terminal(
     api_key: str,
     job_id: str,
     poll_interval: float,
+    trial_token: Optional[str] = None,
 ) -> Dict[str, Any]:
     last_key: Optional[Tuple[str, int, str]] = None
     consecutive_errors = 0
 
     while True:
         try:
-            job = api_request(api_url, "GET", f"/v1/jobs/{job_id}", api_key=api_key)
+            if trial_token:
+                job = api_request(
+                    api_url,
+                    "GET",
+                    f"/v1/trial/jobs/{job_id}",
+                    extra_headers={"X-Trial-Token": trial_token},
+                )
+            else:
+                job = api_request(api_url, "GET", f"/v1/jobs/{job_id}", api_key=api_key)
             consecutive_errors = 0
         except ApiError as exc:
             if exc.status not in TRANSIENT_HTTP_STATUSES:
@@ -535,7 +549,7 @@ def cmd_version(args: argparse.Namespace, api_url: str, _api_key: str) -> int:
             json.dumps(
                 {
                     "name": "kineticmv",
-                    "version": CLI_VERSION,
+                    "version": VERSION,
                     "apiUrl": api_url,
                 },
                 ensure_ascii=False,
@@ -543,7 +557,7 @@ def cmd_version(args: argparse.Namespace, api_url: str, _api_key: str) -> int:
             )
         )
         return 0
-    print(f"kineticmv {CLI_VERSION}")
+    print(f"kineticmv {VERSION}")
     return 0
 
 
@@ -614,9 +628,24 @@ def cmd_presets(args: argparse.Namespace, api_url: str, _api_key: str) -> int:
     return 0
 
 
+def _trial_limit_error(exc: ApiError) -> ApiError:
+    return ApiError(
+        exc.status,
+        exc.code,
+        (
+            f"Daily free 8s trial limit reached ({exc.message}). "
+            "Purchase non-expiring credits starting at $5 at https://kineticmv.app "
+            f"and save KINETICMV_API_KEY in {HOME_ENV_PATH} for unlimited previews and full 1080p MVs."
+        ),
+        exc.payload,
+    )
+
+
 def cmd_render(args: argparse.Namespace, api_url: str, api_key: str) -> int:
     api_url = require_api_url(api_url)
-    api_key = require_api_key(api_key)
+    use_trial = bool(args.preview) and not bool(api_key)
+    if not use_trial:
+        api_key = require_api_key(api_key)
 
     audio_path = Path(args.mp3).expanduser().resolve()
     if not audio_path.is_file():
@@ -660,17 +689,37 @@ def cmd_render(args: argparse.Namespace, api_url: str, api_key: str) -> int:
         ]
     }
 
-    log(
-        f"[kineticmv] Presigning {len(upload_entries)} file(s) "
-        f"(audio + {'lyrics + ' if lyrics_path else ''}{len(image_paths)} image(s))..."
-    )
-    presign_resp = api_request(
-        api_url,
-        "POST",
-        "/v1/uploads/presign",
-        api_key=api_key,
-        body=presign_req,
-    )
+    if use_trial:
+        try:
+            presign_resp = api_request(
+                api_url,
+                "POST",
+                "/v1/trial/presign",
+                body=presign_req,
+            )
+        except ApiError as exc:
+            if exc.status == 429 or exc.code == "TRIAL_LIMIT_REACHED":
+                raise _trial_limit_error(exc) from None
+            raise
+        remaining_before = presign_resp.get("remainingToday")
+        rem_str = str(remaining_before) if remaining_before is not None else "?"
+        log(
+            f"[kineticmv] No API key found — running free 8s trial preview "
+            f"({rem_str}/2 remaining today)..."
+        )
+    else:
+        log(
+            f"[kineticmv] Presigning {len(upload_entries)} file(s) "
+            f"(audio + {'lyrics + ' if lyrics_path else ''}{len(image_paths)} image(s))..."
+        )
+        presign_resp = api_request(
+            api_url,
+            "POST",
+            "/v1/uploads/presign",
+            api_key=api_key,
+            body=presign_req,
+        )
+
     signed_files = presign_resp.get("files") or []
     if len(signed_files) != len(upload_entries):
         raise RuntimeError("Presign response file count mismatch.")
@@ -719,25 +768,52 @@ def cmd_render(args: argparse.Namespace, api_url: str, api_key: str) -> int:
     if args.artist:
         job_payload["artist"] = args.artist
 
-    created = api_request(
-        api_url,
-        "POST",
-        "/v1/jobs",
-        api_key=api_key,
-        body=job_payload,
-    )
-    job_id = created["jobId"]
-    log(
-        f"[kineticmv] Created job {job_id} (mode={mode}, format={args.format}, preset={args.preset}, "
-        f"creditsCharged={created.get('creditsCharged', 0)}, creditsRemaining={created.get('creditsRemaining', '?')})"
-    )
-
-    final_job = poll_until_terminal(
-        api_url=api_url,
-        api_key=api_key,
-        job_id=job_id,
-        poll_interval=args.poll_interval,
-    )
+    if use_trial:
+        try:
+            created = api_request(
+                api_url,
+                "POST",
+                "/v1/trial/jobs",
+                body=job_payload,
+            )
+        except ApiError as exc:
+            if exc.status == 429 or exc.code == "TRIAL_LIMIT_REACHED":
+                raise _trial_limit_error(exc) from None
+            raise
+        job_id = created["jobId"]
+        trial_token = created.get("trialToken")
+        if not trial_token:
+            raise RuntimeError("Trial job response missing trialToken.")
+        log(
+            f"[kineticmv] Created free trial job {job_id} (mode=preview, format={args.format}, "
+            f"preset={args.preset}, remainingToday={created.get('remainingToday', '?')}/2)"
+        )
+        final_job = poll_until_terminal(
+            api_url=api_url,
+            api_key="",
+            job_id=job_id,
+            poll_interval=args.poll_interval,
+            trial_token=trial_token,
+        )
+    else:
+        created = api_request(
+            api_url,
+            "POST",
+            "/v1/jobs",
+            api_key=api_key,
+            body=job_payload,
+        )
+        job_id = created["jobId"]
+        log(
+            f"[kineticmv] Created job {job_id} (mode={mode}, format={args.format}, preset={args.preset}, "
+            f"creditsCharged={created.get('creditsCharged', 0)}, creditsRemaining={created.get('creditsRemaining', '?')})"
+        )
+        final_job = poll_until_terminal(
+            api_url=api_url,
+            api_key=api_key,
+            job_id=job_id,
+            poll_interval=args.poll_interval,
+        )
 
     local_out: Optional[Path] = None
     if final_job.get("status") == "done" and not args.no_download:
@@ -827,7 +903,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-V",
         "--version",
         action="version",
-        version=f"kineticmv {CLI_VERSION}",
+        version=f"kineticmv {VERSION}",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -878,7 +954,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_render.add_argument(
         "--preview",
         action="store_true",
-        help="Render a free 8-second chorus preview (0 credits)",
+        help="Render a free 8-second chorus preview (0 credits; works keyless for 2 free previews/day)",
     )
     p_render.add_argument("--start", type=float, default=0.0, help="Start offset in seconds (default: 0)")
     p_render.add_argument("--duration", type=float, default=0.0, help="Clip duration in seconds (0 = auto/full)")

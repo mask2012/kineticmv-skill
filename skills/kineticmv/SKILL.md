@@ -1,28 +1,23 @@
 ---
 name: kineticmv
-description: Turn any MP3/WAV/M4A/FLAC song (+ optional LRC/SRT/plain lyrics and 0..N photos) into a beat-synced 1080p kinetic lyric music video, Spotify Canvas 8s loop, or audio-reactive spectrum MP4 via the KineticMV cloud rendering API. Use whenever the user asks to create a lyric video, kinetic typography MV, music video, Spotify Canvas, or beat-synced visualizer from an audio file.
+description: Turn any MP3/WAV/M4A/FLAC song (+ optional LRC/SRT/plain lyrics and 0..N photos) into a beat-synced kinetic lyric music video, Spotify Canvas 8s loop, or audio-reactive spectrum MP4 via the KineticMV cloud rendering API. Use whenever the user asks to create a lyric video, kinetic typography MV, music video, Spotify Canvas, or beat-synced visualizer from an audio file.
 ---
 
 # KineticMV — Cloud Kinetic Lyric Music Video Skill
 
-Render beat-synchronized 1080p kinetic typography music videos directly from local audio, optional lyrics, and `0..N` images using the zero-dependency CLI at `scripts/kineticmv.py` (powered by [KineticMV](https://kineticmv.app)).
+Render beat-synchronized kinetic typography music videos (9:16 Reels/TikTok/Douyin, 16:9 YouTube/Bilibili, 1:1 Square, or 8-second Spotify Canvas loops) directly from local audio, optional lyrics, and `0..N` images using the zero-dependency CLI at `scripts/kineticmv.py`.
 
 - **Zero external dependencies**: runs on built-in Python 3 stdlib on macOS, Linux, and Windows.
 - **Works with or without images**:
-  - Pass `--images <dir_or_files...>` for image-driven cinema/editorial/punk MV presets (`1..N` images, up to 48).
+  - Pass `--images <dir_or_files...>` for image-driven cinema/editorial/punk MV presets.
   - Omit `--images` (0 images) to automatically trigger **Pure Lyric Showpiece** mode (generative backgrounds + bold kinetic typography).
 - **Automatic BPM & tempo detection**: `--preset auto` analyzes the audio track, classifies slow/medium/fast tempo, and selects a matched master preset from all 36 curated styles.
-- **Supported output formats**:
-  - `vertical-9x16` — 1080×1920 vertical (Reels / TikTok / Shorts / Douyin)
-  - `landscape-16x9` — 1920×1080 widescreen (YouTube / Bilibili)
-  - `square-1x1` — 1080×1080 square (Instagram / feeds)
-  - `spotify-canvas-8s` — 1080×1920 8-second looping Spotify Canvas
 
 ## Credentials & Configuration
 
 `scripts/kineticmv.py` resolves `KINETICMV_API_URL` and `KINETICMV_API_KEY` automatically in this priority order:
 
-1. CLI flags: `--api-url <url>` and `--api-key <your-api-key>`
+1. CLI flags: `--api-url <url>` and `--api-key <kmv_live_...>`
 2. Environment variables: `KINETICMV_API_URL` and `KINETICMV_API_KEY`
 3. User home config file: `~/.kineticmv.env`
 4. Skill-local config file: `<skill_dir>/.env`
@@ -33,10 +28,21 @@ Example `~/.kineticmv.env`:
 ```dotenv
 # Optional — defaults to https://kineticmv.app
 KINETICMV_API_URL=https://kineticmv.app
-KINETICMV_API_KEY=YOUR_KINETICMV_API_KEY
+KINETICMV_API_KEY=kmv_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-If credentials are missing, ask the user for their `KINETICMV_API_KEY` (available from [https://kineticmv.app](https://kineticmv.app)) and optional custom `KINETICMV_API_URL` if not using the default `https://kineticmv.app`, or tell them to save it in `~/.kineticmv.env`. Never print or echo the full plaintext API key back in logs.
+If `KINETICMV_API_KEY` is missing:
+- For **8-second previews (`--preview`)**: `scripts/kineticmv.py render --preview` automatically runs in **Keyless Free Trial Mode** (2 free 8s previews/day, 0 credits, no Pass Key needed)!
+- For **Full 1080p MVs**: ask the user for their `KINETICMV_API_KEY` (purchased from `$5` at `https://kineticmv.app`), save it to `~/.kineticmv.env` (`chmod 600`), and never print or echo the full plaintext API key back in logs.
+
+## Pricing & Credit Usage (v1.0.2)
+
+Credits are shared across Web Studio (`https://kineticmv.app`) and this AI Agent Skill, never expire, and have zero recurring subscriptions:
+
+- **Credit Usage**: **8s Preview (`--preview`) = 0 credits** (works keyless for 2 free previews/day, or unlimited 0-credit previews with an active Pass Key) · **Full 1080p MV = 1 credit** · **Auto-refunded on failure or queue cancellation**.
+- **Single Track (`$5`)**: 1 full-length 1080p watermark-free MV credit.
+- **Creator Pack (`$15`)**: 5 full-length 1080p MV credits (`$3.00/MV`, save 40%).
+- **Studio / Agent Pack (`$39`)**: 25 full-length 1080p MV credits (`$1.56/MV`, save 69%).
 
 ## Recommended Creator Workflow
 
@@ -56,7 +62,7 @@ Follow this flow for reliable, credit-friendly results:
    python3 scripts/kineticmv.py presets --tempo fast --mode images
    ```
 
-3. **Run a free 8-second chorus preview first** (recommended unless the user explicitly asks to render the full song immediately):
+3. **Run a free 8-second chorus preview first** (0 credits — works even without a Pass Key via keyless trial mode, 2/day):
    ```bash
    python3 scripts/kineticmv.py render \
      --mp3 ./song.mp3 \
@@ -67,9 +73,9 @@ Follow this flow for reliable, credit-friendly results:
      --preview \
      --out ./song-preview.mp4
    ```
-   Previews cost **0 credits** and verify lyrics timing, visual direction, and pacing quickly.
+   Previews cost **0 credits** and verify lyrics timing, visual direction, and pacing quickly. Without `KINETICMV_API_KEY`, `--preview` automatically routes through `/v1/trial/*` (up to 24 images, 2 free previews/day).
 
-4. **Render the full 1080p music video** (1 credit per full-song render):
+4. **Render the full music video** (1 credit on pay-as-you-go / creator plans; 0 on admin keys):
    ```bash
    python3 scripts/kineticmv.py render \
      --mp3 ./song.mp3 \
@@ -111,17 +117,6 @@ python3 scripts/kineticmv.py render \
   --out ./midnight-16x9.mp4
 ```
 
-### Square 1:1 Social Release
-```bash
-python3 scripts/kineticmv.py render \
-  --mp3 ./single.mp3 \
-  --lyrics ./single.lrc \
-  --images ./cover.jpg \
-  --preset auto \
-  --format square-1x1 \
-  --out ./single-1x1.mp4
-```
-
 ### Spotify Canvas 8-Second Loop (custom start offset)
 ```bash
 python3 scripts/kineticmv.py render \
@@ -144,22 +139,12 @@ python3 scripts/kineticmv.py render \
   --json
 ```
 
-### Check, Wait, Cancel Jobs & CLI Version
+### Check, Wait, or Cancel Existing Jobs
 ```bash
 python3 scripts/kineticmv.py status job_abc123def456
 python3 scripts/kineticmv.py status job_abc123def456 --wait --out ./recovered.mp4
 python3 scripts/kineticmv.py cancel job_abc123def456
-python3 scripts/kineticmv.py --version
 ```
-
-## Pricing & Credits
-
-One-time credit packs with **no subscriptions** — credits never expire, are shared across Web Studio ([https://kineticmv.app](https://kineticmv.app)) and the Agent Skill, and are automatically refunded if a job fails or is canceled:
-
-- **Free (`$0`)**: Web Studio preview + 2 free 8-second previews/day (`--preview`, 0 credits)
-- **Single Track (`$5`)**: 1 credit
-- **Creator Pack (`$15`)**: 5 credits (save 40%)
-- **Studio / Agent Pack (`$39`)**: 25 credits (save 69%)
 
 ## Notes & Troubleshooting
 
@@ -168,4 +153,4 @@ One-time credit packs with **no subscriptions** — credits never expire, are sh
   - Lyrics (max 2 MB, or inline `--lyrics-text`): `.lrc`, `.srt`, `.txt`
   - Images (max 25 MB each, up to 48 images): `.jpg`, `.jpeg`, `.png`, `.webp`
 - **Credit protection**: Failed or canceled jobs automatically refund any charged credit.
-- **HTTP 402 (`INSUFFICIENT_CREDITS`)**: Inform the user they are out of credits for full renders, share [https://kineticmv.app](https://kineticmv.app) to top up one-time credits, and offer to run a free `--preview` instead.
+- **HTTP 402 (`INSUFFICIENT_CREDITS`)**: Inform the user they are out of credits for full renders, and offer to run a free `--preview` instead.

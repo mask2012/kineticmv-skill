@@ -7,7 +7,7 @@ Turn any song (`.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg`) + optional lyrics (`.lrc
 - **Zero dependencies** — `scripts/kineticmv.py` runs on built-in Python 3 stdlib (macOS, Linux, Windows).
 - **Works with 0 images or 1–48 photos** — omit `--images` to trigger Pure Lyric Showpiece mode automatically.
 - **Auto BPM & tempo matching** — `--preset auto` analyzes the audio and selects from 36 curated visual styles.
-- **Free 8-second chorus preview** — `--preview` costs 0 credits (up to 2 free previews/day) so you can verify pacing and lyric sync before rendering the full track.
+- **Free 8-second chorus preview (keyless!)** — `--preview` costs 0 credits and works immediately **even without an API key** (2 free previews/day via Keyless Trial Mode), so you can verify pacing and lyric sync before rendering the full track.
 
 ---
 
@@ -40,9 +40,12 @@ claude plugin update kineticmv@kineticmv-skill
 
 ---
 
-## Configure API Key
+## Configure API Key (Optional for 8s Preview, Required for Full 1080p)
 
-Get your API key at [https://kineticmv.app](https://kineticmv.app) and save it in `~/.kineticmv.env` (shared across all agents, never committed to git):
+- **8s Preview (`--preview`)**: **0 credits** — runs immediately even with **no Pass Key** (2 free 8s previews/day).
+- **Full 1080p MV**: **1 credit** — auto-refunded if a render fails or is canceled in queue.
+
+Get your Pass Key at [https://kineticmv.app](https://kineticmv.app) (from `$5`, never expires) and save it in `~/.kineticmv.env` (`chmod 600 ~/.kineticmv.env`, shared across Web Studio and all AI agents):
 
 ```dotenv
 # Optional — defaults to https://kineticmv.app
@@ -71,7 +74,7 @@ python3 skills/kineticmv/scripts/kineticmv.py presets
 python3 skills/kineticmv/scripts/kineticmv.py presets --tempo slow --mode pure
 python3 skills/kineticmv/scripts/kineticmv.py presets --tempo fast --mode images
 
-# Free 8-second chorus preview (0 credits)
+# Free 8-second chorus preview (0 credits — works keyless with no API key!)
 python3 skills/kineticmv/scripts/kineticmv.py render \
   --mp3 ./song.mp3 \
   --lyrics ./song.lrc \
@@ -126,7 +129,7 @@ Credits never expire, work across both the [Web Studio](https://kineticmv.app) a
 
 | Pack | Price | Credits | Details |
 | :--- | :--- | :--- | :--- |
-| **Free** | `$0` | 0 | Web preview + 2 free 8s previews/day (`--preview`) |
+| **Free** | `$0` | 0 | Web preview + 2 free keyless 8s previews/day (`--preview`, 0 credits) |
 | **Single Track** | `$5` | 1 credit | 1 full 1080p music video render |
 | **Creator Pack** | `$15` | 5 credits | Save 40% (`$3.00` / track) |
 | **Studio / Agent Pack** | `$39` | 25 credits | Save 69% (`$1.56` / track) |
@@ -162,7 +165,7 @@ Use the kineticmv skill to turn ./song.mp3 and ./song.lrc (with photos in ./phot
    claude plugin install kineticmv@kineticmv-skill
    ```
 
-2. **配置 API Key**（写入 `~/.kineticmv.env`）：
+2. **（可选）配置 API Key** — **8 秒试看（`--preview`）无需通行码即可免费运行（每日 2 次，0 点）**；渲染完整版 1080p MV（消耗 1 点）需在 [kineticmv.app](https://kineticmv.app) 获取通行码并写入 `~/.kineticmv.env`（`chmod 600`）：
    ```dotenv
    KINETICMV_API_KEY=YOUR_KINETICMV_API_KEY
    ```
