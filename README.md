@@ -2,10 +2,12 @@
 
 Turn any song (`.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg`) + optional lyrics (`.lrc`, `.srt`, `.txt`) + `0..N` photos into a beat-synced **1080p kinetic lyric music video**, **audio spectrum visualizer**, or **8-second Spotify Canvas loop** directly from **Claude Code, Codex, Cursor, Antigravity, Workbuddy**, and any `skills.sh`-compatible AI agent.
 
+**Website & Web Studio**: [https://kineticmv.app](https://kineticmv.app) · **Guides**: [AI Agent Lyric Video Skill](https://kineticmv.app/guides/ai-agent-lyric-video-skill/) · [Suno Lyric Video Guide](https://kineticmv.app/guides/suno-lyric-video/)
+
 - **Zero dependencies** — `scripts/kineticmv.py` runs on built-in Python 3 stdlib (macOS, Linux, Windows).
 - **Works with 0 images or 1–48 photos** — omit `--images` to trigger Pure Lyric Showpiece mode automatically.
 - **Auto BPM & tempo matching** — `--preset auto` analyzes the audio and selects from 36 curated visual styles.
-- **Free 8-second chorus preview** — `--preview` costs 0 credits so you can verify pacing and lyric sync before rendering the full track.
+- **Free 8-second chorus preview** — `--preview` costs 0 credits (up to 2 free previews/day) so you can verify pacing and lyric sync before rendering the full track.
 
 ---
 
@@ -40,15 +42,15 @@ claude plugin update kineticmv@kineticmv-skill
 
 ## Configure API Key
 
-Create `~/.kineticmv.env` (shared across all agents, never committed to git):
+Get your API key at [https://kineticmv.app](https://kineticmv.app) and save it in `~/.kineticmv.env` (shared across all agents, never committed to git):
 
 ```dotenv
-# Optional — defaults to https://kineticmv-api.mask2012.workers.dev
-KINETICMV_API_URL=https://kineticmv-api.mask2012.workers.dev
+# Optional — defaults to https://kineticmv.app
+KINETICMV_API_URL=https://kineticmv.app
 KINETICMV_API_KEY=YOUR_KINETICMV_API_KEY
 ```
 
-Credentials are resolved in order: CLI flags (`--api-url`, `--api-key`) → environment variables (`KINETICMV_API_URL`, `KINETICMV_API_KEY`) → `~/.kineticmv.env` → `<skill_dir>/.env` → default API URL.
+Credentials are resolved in order: CLI flags (`--api-url`, `--api-key`) → environment variables (`KINETICMV_API_URL`, `KINETICMV_API_KEY`) → `~/.kineticmv.env` → `<skill_dir>/.env` → default API URL (`https://kineticmv.app`). Legacy `*.workers.dev` API URLs remain backward-compatible.
 
 ---
 
@@ -118,6 +120,23 @@ python3 skills/kineticmv/scripts/kineticmv.py render \
 
 ---
 
+## Pricing (One-Time Credit Packs, No Subscriptions)
+
+Credits never expire, work across both the [Web Studio](https://kineticmv.app) and this Agent Skill, and are automatically refunded if a render fails or is canceled.
+
+| Pack | Price | Credits | Details |
+| :--- | :--- | :--- | :--- |
+| **Free** | `$0` | 0 | Web preview + 2 free 8s previews/day (`--preview`) |
+| **Single Track** | `$5` | 1 credit | 1 full 1080p music video render |
+| **Creator Pack** | `$15` | 5 credits | Save 40% (`$3.00` / track) |
+| **Studio / Agent Pack** | `$39` | 25 credits | Save 69% (`$1.56` / track) |
+
+Explore more workflows in our guides:
+- [AI Agent Lyric Video Skill Guide](https://kineticmv.app/guides/ai-agent-lyric-video-skill/)
+- [How to Make a Suno Lyric Video](https://kineticmv.app/guides/suno-lyric-video/)
+
+---
+
 ## Prompt-Only Usage
 
 After installing the skill and saving your key in `~/.kineticmv.env`, simply prompt your AI agent:
@@ -175,4 +194,4 @@ Use the kineticmv skill to turn ./song.mp3 and ./song.lrc (with photos in ./phot
 
 ## License
 
-[MIT](./LICENSE) © 2026 KineticMV
+[MIT](./LICENSE) © 2026 [KineticMV](https://kineticmv.app)

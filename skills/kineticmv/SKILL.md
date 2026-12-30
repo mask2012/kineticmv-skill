@@ -5,7 +5,7 @@ description: Turn any MP3/WAV/M4A/FLAC song (+ optional LRC/SRT/plain lyrics and
 
 # KineticMV — Cloud Kinetic Lyric Music Video Skill
 
-Render beat-synchronized 1080p kinetic typography music videos directly from local audio, optional lyrics, and `0..N` images using the zero-dependency CLI at `scripts/kineticmv.py`.
+Render beat-synchronized 1080p kinetic typography music videos directly from local audio, optional lyrics, and `0..N` images using the zero-dependency CLI at `scripts/kineticmv.py` (powered by [KineticMV](https://kineticmv.app)).
 
 - **Zero external dependencies**: runs on built-in Python 3 stdlib on macOS, Linux, and Windows.
 - **Works with or without images**:
@@ -26,17 +26,17 @@ Render beat-synchronized 1080p kinetic typography music videos directly from loc
 2. Environment variables: `KINETICMV_API_URL` and `KINETICMV_API_KEY`
 3. User home config file: `~/.kineticmv.env`
 4. Skill-local config file: `<skill_dir>/.env`
-5. Built-in default API URL: `https://kineticmv-api.mask2012.workers.dev`
+5. Built-in default API URL: `https://kineticmv.app`
 
 Example `~/.kineticmv.env`:
 
 ```dotenv
-# Optional — defaults to https://kineticmv-api.mask2012.workers.dev
-KINETICMV_API_URL=https://kineticmv-api.mask2012.workers.dev
+# Optional — defaults to https://kineticmv.app
+KINETICMV_API_URL=https://kineticmv.app
 KINETICMV_API_KEY=YOUR_KINETICMV_API_KEY
 ```
 
-If credentials are missing, ask the user for their `KINETICMV_API_KEY` (and optional custom `KINETICMV_API_URL` if not using the default `https://kineticmv-api.mask2012.workers.dev`, or tell them to save it in `~/.kineticmv.env`). Never print or echo the full plaintext API key back in logs.
+If credentials are missing, ask the user for their `KINETICMV_API_KEY` (available from [https://kineticmv.app](https://kineticmv.app)) and optional custom `KINETICMV_API_URL` if not using the default `https://kineticmv.app`, or tell them to save it in `~/.kineticmv.env`. Never print or echo the full plaintext API key back in logs.
 
 ## Recommended Creator Workflow
 
@@ -69,7 +69,7 @@ Follow this flow for reliable, credit-friendly results:
    ```
    Previews cost **0 credits** and verify lyrics timing, visual direction, and pacing quickly.
 
-4. **Render the full 1080p music video** (1 credit on pay-as-you-go / creator plans):
+4. **Render the full 1080p music video** (1 credit per full-song render):
    ```bash
    python3 scripts/kineticmv.py render \
      --mp3 ./song.mp3 \
@@ -152,6 +152,15 @@ python3 scripts/kineticmv.py cancel job_abc123def456
 python3 scripts/kineticmv.py --version
 ```
 
+## Pricing & Credits
+
+One-time credit packs with **no subscriptions** — credits never expire, are shared across Web Studio ([https://kineticmv.app](https://kineticmv.app)) and the Agent Skill, and are automatically refunded if a job fails or is canceled:
+
+- **Free (`$0`)**: Web Studio preview + 2 free 8-second previews/day (`--preview`, 0 credits)
+- **Single Track (`$5`)**: 1 credit
+- **Creator Pack (`$15`)**: 5 credits (save 40%)
+- **Studio / Agent Pack (`$39`)**: 25 credits (save 69%)
+
 ## Notes & Troubleshooting
 
 - **Supported input files**:
@@ -159,4 +168,4 @@ python3 scripts/kineticmv.py --version
   - Lyrics (max 2 MB, or inline `--lyrics-text`): `.lrc`, `.srt`, `.txt`
   - Images (max 25 MB each, up to 48 images): `.jpg`, `.jpeg`, `.png`, `.webp`
 - **Credit protection**: Failed or canceled jobs automatically refund any charged credit.
-- **HTTP 402 (`INSUFFICIENT_CREDITS`)**: Inform the user they are out of credits for full renders, and offer to run a free `--preview` instead.
+- **HTTP 402 (`INSUFFICIENT_CREDITS`)**: Inform the user they are out of credits for full renders, share [https://kineticmv.app](https://kineticmv.app) to top up one-time credits, and offer to run a free `--preview` instead.

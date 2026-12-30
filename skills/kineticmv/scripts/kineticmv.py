@@ -26,8 +26,8 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 HOME_ENV_PATH = Path.home() / ".kineticmv.env"
 SKILL_ENV_PATH = SKILL_DIR / ".env"
 
-CLI_VERSION = "1.0.0"
-DEFAULT_API_URL = "https://kineticmv-api.mask2012.workers.dev"
+CLI_VERSION = "1.0.1"
+DEFAULT_API_URL = "https://kineticmv.app"
 USER_AGENT = f"kineticmv-cli/{CLI_VERSION}"
 
 AUDIO_EXTS = {".mp3", ".wav", ".m4a", ".flac", ".ogg"}

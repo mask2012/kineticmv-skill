@@ -1,11 +1,11 @@
 {
   "name": "kineticmv",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Turn MP3, lyrics, and optional photos into beat-synced 1080p kinetic lyric music videos via KineticMV API.",
   "author": {
     "name": "KineticMV"
   },
-  "homepage": "https://kinetic-mv-studio.pages.dev",
+  "homepage": "https://kineticmv.app",
   "repository": "https://github.com/mask2012/kineticmv-skill",
   "license": "MIT",
   "keywords": [
