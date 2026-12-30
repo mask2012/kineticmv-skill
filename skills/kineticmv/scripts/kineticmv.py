@@ -138,7 +138,7 @@ def require_api_key(api_key: str) -> str:
             "Error: Missing KINETICMV_API_KEY. Pass --api-key, set env KINETICMV_API_KEY, "
             f"or add it to {HOME_ENV_PATH} / {SKILL_ENV_PATH}. "
             "Tip: pass --preview to run a free 8s trial preview without a key (2/day), "
-            "or get non-expiring credits from $5 at https://kineticmv.app."
+            "or get non-expiring credits from $1.90 at https://kineticmv.app."
         )
     return api_key
 
@@ -634,7 +634,7 @@ def _trial_limit_error(exc: ApiError) -> ApiError:
         exc.code,
         (
             f"Daily free 8s trial limit reached ({exc.message}). "
-            "Purchase non-expiring credits starting at $5 at https://kineticmv.app "
+            "Purchase non-expiring credits starting at $1.90 at https://kineticmv.app "
             f"and save KINETICMV_API_KEY in {HOME_ENV_PATH} for unlimited previews and full 1080p MVs."
         ),
         exc.payload,

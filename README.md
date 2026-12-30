@@ -45,7 +45,7 @@ claude plugin update kineticmv@kineticmv-skill
 - **8s Preview (`--preview`)**: **0 credits** — runs immediately even with **no Pass Key** (2 free 8s previews/day).
 - **Full 1080p MV**: **1 credit** — auto-refunded if a render fails or is canceled in queue.
 
-Get your Pass Key at [https://kineticmv.app](https://kineticmv.app) (from `$5`, never expires) and save it in `~/.kineticmv.env` (`chmod 600 ~/.kineticmv.env`, shared across Web Studio and all AI agents):
+Get your Pass Key at [https://kineticmv.app](https://kineticmv.app) (from `$1.90`, never expires) and save it in `~/.kineticmv.env` (`chmod 600 ~/.kineticmv.env`, shared across Web Studio and all AI agents):
 
 ```dotenv
 # Optional — defaults to https://kineticmv.app
@@ -130,9 +130,9 @@ Credits never expire, work across both the [Web Studio](https://kineticmv.app) a
 | Pack | Price | Credits | Details |
 | :--- | :--- | :--- | :--- |
 | **Free** | `$0` | 0 | Web preview + 2 free keyless 8s previews/day (`--preview`, 0 credits) |
-| **Single Track** | `$5` | 1 credit | 1 full 1080p music video render |
-| **Creator Pack** | `$15` | 5 credits | Save 40% (`$3.00` / track) |
-| **Studio / Agent Pack** | `$39` | 25 credits | Save 69% (`$1.56` / track) |
+| **Single Track** | `$1.90` | 1 credit | 1 full 1080p music video render (`$1.90` / track) |
+| **Creator Pack** | `$6.90` | 5 credits | Save 27% (`$1.38` / track) |
+| **Studio / Agent Pack** | `$19.90` | 25 credits | Save 58% (`$0.80` / track) |
 
 Explore more workflows in our guides:
 - [AI Agent Lyric Video Skill Guide](https://kineticmv.app/guides/ai-agent-lyric-video-skill/)

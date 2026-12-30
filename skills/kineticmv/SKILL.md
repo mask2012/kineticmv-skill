@@ -33,16 +33,16 @@ KINETICMV_API_KEY=kmv_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 If `KINETICMV_API_KEY` is missing:
 - For **8-second previews (`--preview`)**: `scripts/kineticmv.py render --preview` automatically runs in **Keyless Free Trial Mode** (2 free 8s previews/day, 0 credits, no Pass Key needed)!
-- For **Full 1080p MVs**: ask the user for their `KINETICMV_API_KEY` (purchased from `$5` at `https://kineticmv.app`), save it to `~/.kineticmv.env` (`chmod 600`), and never print or echo the full plaintext API key back in logs.
+- For **Full 1080p MVs**: ask the user for their `KINETICMV_API_KEY` (purchased from `$1.90` at `https://kineticmv.app`), save it to `~/.kineticmv.env` (`chmod 600`), and never print or echo the full plaintext API key back in logs.
 
 ## Pricing & Credit Usage (v1.0.2)
 
 Credits are shared across Web Studio (`https://kineticmv.app`) and this AI Agent Skill, never expire, and have zero recurring subscriptions:
 
 - **Credit Usage**: **8s Preview (`--preview`) = 0 credits** (works keyless for 2 free previews/day, or unlimited 0-credit previews with an active Pass Key) · **Full 1080p MV = 1 credit** · **Auto-refunded on failure or queue cancellation**.
-- **Single Track (`$5`)**: 1 full-length 1080p watermark-free MV credit.
-- **Creator Pack (`$15`)**: 5 full-length 1080p MV credits (`$3.00/MV`, save 40%).
-- **Studio / Agent Pack (`$39`)**: 25 full-length 1080p MV credits (`$1.56/MV`, save 69%).
+- **Single Track (`$1.90`)**: 1 full-length 1080p watermark-free MV credit (`$1.90/MV`).
+- **Creator Pack (`$6.90`)**: 5 full-length 1080p MV credits (`$1.38/MV`, save 27%).
+- **Studio / Agent Pack (`$19.90`)**: 25 full-length 1080p MV credits (`$0.80/MV`, save 58%).
 
 ## Recommended Creator Workflow
 
