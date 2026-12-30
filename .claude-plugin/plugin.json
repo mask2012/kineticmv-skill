@@ -1,0 +1,20 @@
+{
+  "name": "kineticmv",
+  "version": "1.0.0",
+  "description": "Turn MP3, lyrics, and optional photos into beat-synced 1080p kinetic lyric music videos via KineticMV API.",
+  "author": {
+    "name": "KineticMV"
+  },
+  "homepage": "https://kinetic-mv-studio.pages.dev",
+  "repository": "https://github.com/mask2012/kineticmv-skill",
+  "license": "MIT",
+  "keywords": [
+    "kineticmv",
+    "lyric-video",
+    "music-video",
+    "mp3",
+    "audio-visualizer",
+    "spotify-canvas",
+    "agent-skill"
+  ]
+}

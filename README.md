@@ -1,0 +1,178 @@
+# KineticMV Agent Skill
+
+Turn any song (`.mp3`, `.wav`, `.m4a`, `.flac`, `.ogg`) + optional lyrics (`.lrc`, `.srt`, `.txt`) + `0..N` photos into a beat-synced **1080p kinetic lyric music video**, **audio spectrum visualizer**, or **8-second Spotify Canvas loop** directly from **Claude Code, Codex, Cursor, Antigravity, Workbuddy**, and any `skills.sh`-compatible AI agent.
+
+- **Zero dependencies** — `scripts/kineticmv.py` runs on built-in Python 3 stdlib (macOS, Linux, Windows).
+- **Works with 0 images or 1–48 photos** — omit `--images` to trigger Pure Lyric Showpiece mode automatically.
+- **Auto BPM & tempo matching** — `--preset auto` analyzes the audio and selects from 36 curated visual styles.
+- **Free 8-second chorus preview** — `--preview` costs 0 credits so you can verify pacing and lyric sync before rendering the full track.
+
+---
+
+## Install
+
+### All Agents (via `skills.sh`)
+
+```bash
+npx skills add mask2012/kineticmv-skill --global
+```
+
+Works with Claude Code, Codex, Cursor, Antigravity, Windsurf, Workbuddy, and other Agent Skills-compatible tools.
+
+### Claude Code (Native Plugin Marketplace)
+
+```bash
+claude plugin marketplace add mask2012/kineticmv-skill
+claude plugin install kineticmv@kineticmv-skill
+```
+
+### Updating to the Latest Version
+
+```bash
+# skills.sh
+npx skills add mask2012/kineticmv-skill --global
+
+# Claude Code plugin
+claude plugin update kineticmv@kineticmv-skill
+```
+
+---
+
+## Configure API Key
+
+Create `~/.kineticmv.env` (shared across all agents, never committed to git):
+
+```dotenv
+# Optional — defaults to https://kineticmv-api.mask2012.workers.dev
+KINETICMV_API_URL=https://kineticmv-api.mask2012.workers.dev
+KINETICMV_API_KEY=YOUR_KINETICMV_API_KEY
+```
+
+Credentials are resolved in order: CLI flags (`--api-url`, `--api-key`) → environment variables (`KINETICMV_API_URL`, `KINETICMV_API_KEY`) → `~/.kineticmv.env` → `<skill_dir>/.env` → default API URL.
+
+---
+
+## CLI Usage
+
+```bash
+# Check CLI version
+python3 skills/kineticmv/scripts/kineticmv.py --version
+
+# Check cloud API & render worker health
+python3 skills/kineticmv/scripts/kineticmv.py health
+
+# Check remaining credits and recent jobs
+python3 skills/kineticmv/scripts/kineticmv.py me
+
+# Browse all 36 curated presets (filter by tempo or mode)
+python3 skills/kineticmv/scripts/kineticmv.py presets
+python3 skills/kineticmv/scripts/kineticmv.py presets --tempo slow --mode pure
+python3 skills/kineticmv/scripts/kineticmv.py presets --tempo fast --mode images
+
+# Free 8-second chorus preview (0 credits)
+python3 skills/kineticmv/scripts/kineticmv.py render \
+  --mp3 ./song.mp3 \
+  --lyrics ./song.lrc \
+  --images ./photos/ \
+  --preset auto \
+  --format vertical-9x16 \
+  --preview \
+  --out ./song-preview.mp4
+
+# Full-song 1080p vertical 9:16 MV
+python3 skills/kineticmv/scripts/kineticmv.py render \
+  --mp3 ./song.mp3 \
+  --lyrics ./song.lrc \
+  --images ./photos/ \
+  --preset auto \
+  --format vertical-9x16 \
+  --out ./song-mv.mp4
+
+# Pure Lyric Showpiece (0 images)
+python3 skills/kineticmv/scripts/kineticmv.py render \
+  --mp3 ./ballad.mp3 \
+  --lyrics ./ballad.lrc \
+  --preset pure-ink-scroll-zen \
+  --format landscape-16x9 \
+  --out ./ballad-16x9.mp4
+
+# Spotify Canvas 8-second loop
+python3 skills/kineticmv/scripts/kineticmv.py render \
+  --mp3 ./single.mp3 \
+  --images ./cover.jpg \
+  --preset spotify-canvas-ember-loop \
+  --format spotify-canvas-8s \
+  --start 42 \
+  --duration 8 \
+  --out ./canvas-8s.mp4
+```
+
+### Supported Formats
+
+| Format | Resolution | Best For |
+| :--- | :--- | :--- |
+| `vertical-9x16` | 1080×1920 | TikTok, Reels, YouTube Shorts, Douyin |
+| `landscape-16x9` | 1920×1080 | YouTube, Bilibili, widescreen MV |
+| `square-1x1` | 1080×1080 | Social feeds, album promos |
+| `spotify-canvas-8s` | 1080×1920 | 8-second looping Spotify Canvas |
+
+---
+
+## Prompt-Only Usage
+
+After installing the skill and saving your key in `~/.kineticmv.env`, simply prompt your AI agent:
+
+```text
+Use the kineticmv skill to turn ./song.mp3 and ./song.lrc (with photos in ./photos/) into a vertical 9:16 kinetic lyric music video.
+1. Run `health` and `me` to confirm workers are online and check remaining credits.
+2. Render a free 8-second `--preview` first to ./preview.mp4.
+3. Render the full 1080p MV to ./song-mv.mp4 and report detected BPM, chosen preset, local file path, and cloud download URL.
+```
+
+---
+
+## 中文快速上手
+
+1. **一键安装 Skill**（支持 Claude Code / Codex / Cursor / Antigravity / Workbuddy）：
+   ```bash
+   npx skills add mask2012/kineticmv-skill --global
+   ```
+   或通过 Claude Code 插件市场安装：
+   ```bash
+   claude plugin marketplace add mask2012/kineticmv-skill
+   claude plugin install kineticmv@kineticmv-skill
+   ```
+
+2. **配置 API Key**（写入 `~/.kineticmv.env`）：
+   ```dotenv
+   KINETICMV_API_KEY=YOUR_KINETICMV_API_KEY
+   ```
+
+3. **先免费预览 8 秒高潮，再渲染完整 1080p MV**：
+   ```bash
+   # 检查服务状态与余额
+   python3 skills/kineticmv/scripts/kineticmv.py health
+   python3 skills/kineticmv/scripts/kineticmv.py me
+
+   # 0 积分免费 8 秒预览（不传 --images 自动进入纯歌词视觉模式）
+   python3 skills/kineticmv/scripts/kineticmv.py render \
+     --mp3 ./song.mp3 \
+     --lyrics ./song.lrc \
+     --preview \
+     --out ./preview.mp4
+
+   # 渲染完整版 1080p 竖屏 MV
+   python3 skills/kineticmv/scripts/kineticmv.py render \
+     --mp3 ./song.mp3 \
+     --lyrics ./song.lrc \
+     --images ./photos/ \
+     --preset auto \
+     --format vertical-9x16 \
+     --out ./song-mv.mp4
+   ```
+
+---
+
+## License
+
+[MIT](./LICENSE) © 2026 KineticMV
