@@ -434,6 +434,38 @@ def parse_overrides(raw: Optional[str]) -> Dict[str, Any]:
     return parsed
 
 
+def extract_job_progress(job: Dict[str, Any]) -> Tuple[str, int, str]:
+    """Return normalized (stage, percentage 0..100, stageMessage) from a job payload."""
+    stage = str(job.get("stage") or job.get("status") or "unknown")
+    raw_pct = job.get("percentage")
+    if raw_pct is None:
+        raw_pct = job.get("progress")
+    if stage == "queued":
+        pct = 0
+    elif stage == "done":
+        pct = 100
+    else:
+        try:
+            pct = max(0, min(100, int(round(float(raw_pct or 0)))))
+        except (TypeError, ValueError):
+            pct = 0
+    stage_msg = str(job.get("stageMessage") or "").strip()
+    return stage, pct, stage_msg
+
+
+def format_poll_progress_line(job_id: str, job: Dict[str, Any]) -> str:
+    stage, pct, stage_msg = extract_job_progress(job)
+    queue_pos = int(job.get("queuePosition") or 0)
+    if stage == "queued" and queue_pos > 0:
+        detail = f"position #{queue_pos}"
+        if stage_msg:
+            detail = f"{detail}, {stage_msg}"
+        return f"[kineticmv] {job_id}: [{stage}] {pct}% — {detail}"
+    if stage_msg:
+        return f"[kineticmv] {job_id}: [{stage}] {pct}% — {stage_msg}"
+    return f"[kineticmv] {job_id}: [{stage}] {pct}%"
+
+
 def poll_until_terminal(
     api_url: str,
     api_key: str,
@@ -441,7 +473,7 @@ def poll_until_terminal(
     poll_interval: float,
     trial_token: Optional[str] = None,
 ) -> Dict[str, Any]:
-    last_key: Optional[Tuple[str, int, str]] = None
+    last_key: Optional[Tuple[str, int, str, int]] = None
     consecutive_errors = 0
 
     while True:
@@ -473,25 +505,15 @@ def poll_until_terminal(
             time.sleep(max(1.0, poll_interval))
             continue
 
-        status = str(job.get("status") or "unknown")
-        progress = int(job.get("progress") or 0)
-        stage_msg = str(job.get("stageMessage") or "")
+        stage, pct, stage_msg = extract_job_progress(job)
         queue_pos = int(job.get("queuePosition") or 0)
 
-        state_key = (status, progress, stage_msg)
+        state_key = (stage, pct, stage_msg, queue_pos)
         if state_key != last_key:
             last_key = state_key
-            if status == "queued" and queue_pos > 0:
-                log(f"[kineticmv] {job_id}: queued (position #{queue_pos})")
-            elif status in ("rendering", "encoding", "uploading", "downloading", "analyzing"):
-                pct = f" {progress}%" if progress > 0 else ""
-                suffix = f" - {stage_msg}" if stage_msg else ""
-                log(f"[kineticmv] {job_id}: {status}{pct}{suffix}")
-            else:
-                suffix = f" - {stage_msg}" if stage_msg else ""
-                log(f"[kineticmv] {job_id}: {status}{suffix}")
+            log(format_poll_progress_line(job_id, job))
 
-        if status in ("done", "failed", "canceled"):
+        if stage in ("done", "failed", "canceled"):
             return job
 
         time.sleep(max(0.5, poll_interval))
@@ -502,9 +524,13 @@ def print_job_result(
     local_output: Optional[Path],
     as_json: bool,
 ) -> int:
-    status = job.get("status")
+    stage, pct, stage_msg = extract_job_progress(job)
+    status = str(job.get("status") or stage)
     result = job.get("result") or {}
     payload = dict(job)
+    payload.setdefault("stage", stage)
+    payload.setdefault("percentage", pct)
+    payload.setdefault("progress", pct)
     if local_output is not None:
         payload["localOutputPath"] = str(local_output)
 
@@ -513,8 +539,14 @@ def print_job_result(
         return 0 if status == "done" else 1
 
     print(f"Job ID:          {job.get('jobId')}")
+    print(f"Stage:           [{stage}] {pct}%")
+    if stage_msg:
+        print(f"Stage Message:   {stage_msg}")
     print(f"Status:          {status}")
+    print(f"Progress:        {pct}%")
     print(f"Mode:            {job.get('mode')}")
+    if status == "queued" and job.get("queuePosition"):
+        print(f"Queue Position:  #{job.get('queuePosition')}")
     if status == "done":
         if result.get("detectedBpm") is not None or result.get("tempoTier"):
             bpm_str = f"{result.get('detectedBpm')} BPM" if result.get("detectedBpm") is not None else "n/a"
@@ -597,8 +629,9 @@ def cmd_me(args: argparse.Namespace, api_url: str, api_key: str) -> int:
     if recent:
         print(f"Recent Jobs ({len(recent)}):")
         for j in recent:
+            stage, pct, _ = extract_job_progress(j)
             print(
-                f"  - {j.get('jobId')}  [{j.get('mode')}]  {j.get('status')} ({j.get('progress', 0)}%)"
+                f"  - {j.get('jobId')}  [{j.get('mode')}]  [{stage}] {pct}%"
             )
     return 0
 

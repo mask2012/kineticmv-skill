@@ -146,6 +146,46 @@ python3 scripts/kineticmv.py status job_abc123def456 --wait --out ./recovered.mp
 python3 scripts/kineticmv.py cancel job_abc123def456
 ```
 
+## Job Polling & Progress Response (`GET /v1/jobs/:id` & `GET /v1/trial/jobs/:id`)
+
+Every job status poll returns both the current pipeline stage and an overall monotonically increasing completion percentage (`0..100` integer):
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `stage` | `string` | Current pipeline stage (`queued` \| `downloading` \| `analyzing` \| `rendering` \| `encoding` \| `uploading` \| `done` \| `failed` \| `canceled`). Same value as `status`. |
+| `status` | `string` | Backwards-compatible alias of `stage`. |
+| `percentage` | `integer` | Overall job completion percentage (`0..100`). Guaranteed `0` when `queued` and `100` when `done`. Same value as `progress`. |
+| `progress` | `integer` | Backwards-compatible alias of `percentage` (`0..100`). |
+| `stageMessage` | `string \| null` | Human-readable detail for the current stage (e.g. `Rendering frames 420/1200 (35%)`). |
+
+Overall percentage progression across stages:
+- `queued`: `0%`
+- `downloading`: `2% -> 12%` (increments as each audio, lyrics, and image asset downloads)
+- `analyzing`: `12% -> 20%` (audio BPM/DSP analysis, image prep, composition compile)
+- `rendering`: `20% -> 86%` (live frame-by-frame rendering progress)
+- `encoding`: `86% -> 94%` (video assembly and final MP4 encoding)
+- `uploading`: `94% -> 99%` (uploading final MP4 to cloud storage)
+- `done`: `100%`
+
+Example `GET /v1/jobs/:id` response during rendering:
+```json
+{
+  "jobId": "job_abc123def456",
+  "status": "rendering",
+  "stage": "rendering",
+  "progress": 48,
+  "percentage": 48,
+  "stageMessage": "Rendering frames 510/1200 (43%)",
+  "mode": "full",
+  "queuePosition": 0
+}
+```
+
+When running `render` or `status --wait`, the CLI streams concise progress updates to stderr such as:
+```text
+[kineticmv] job_abc123def456: [rendering] 48% — Rendering frames 510/1200 (43%)
+```
+
 ## Notes & Troubleshooting
 
 - **Supported input files**:
